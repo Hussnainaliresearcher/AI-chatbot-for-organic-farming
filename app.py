@@ -1,3 +1,5 @@
+import html
+import os
 import streamlit as st
 from land_prep import get_land_prep_response, preload_agro_data, get_province_districts
 from prep_zone import get_zone_prep_response, preload_zone_data, get_agro_zones
@@ -32,6 +34,18 @@ from streamlit_javascript import st_javascript
 import geopandas as gpd
 from shapely.geometry import Point
 import requests
+
+DEFAULT_DONATION_URL = "https://ml-dashboard-ai-copilot.lemonsqueezy.com/buy/09e8bdc8-b8cf-417e-ad18-628054d7a049"
+
+def get_donation_url() -> str:
+    """Read Lemon Squeezy checkout URL from Streamlit secrets with safe fallback."""
+    try:
+        url = st.secrets.get("DONATION_CHECKOUT_URL", "")
+        if url and str(url).strip():
+            return str(url).strip()
+    except Exception:
+        pass
+    return os.getenv("DONATION_CHECKOUT_URL", DEFAULT_DONATION_URL).strip()
 
 def get_base64_of_bin_file(bin_file):
     with open(bin_file, 'rb') as f:
@@ -134,6 +148,52 @@ def inject_custom_css():
                 margin: 6px 0 4px 0; border: 1px solid rgba(0,0,0,0.08);
             }
             section[data-testid="stSidebar"] .stButton>button:hover { background-color: #4caf50; color: #fff; }
+            /* ── Sidebar top row: Title + expanded inline Support button ── */
+            .sb-header-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin: 2px 0 6px 0;
+                width: 100%;
+            }
+            .sb-header-title {
+                font-size: 17px;
+                font-weight: 700;
+                color: #000000;
+                line-height: 1.2;
+                white-space: nowrap;
+                flex: 0 0 auto;
+            }
+            section[data-testid="stSidebar"] a.sb-support-btn,
+            section[data-testid="stSidebar"] a.sb-support-btn:visited,
+            section[data-testid="stSidebar"] a.sb-support-btn:active {
+                flex: 1 1 auto;
+                min-width: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%) !important;
+                color: #ffffff !important;
+                border-radius: 10px;
+                font-size: 15px;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                padding: 8px 12px;
+                border: 1px solid #144d18;
+                box-shadow: 0 3px 8px rgba(27, 94, 32, 0.28);
+                text-decoration: none !important;
+                white-space: nowrap;
+                line-height: 1.2;
+                transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+            }
+            section[data-testid="stSidebar"] a.sb-support-btn:hover {
+                background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%) !important;
+                color: #ffffff !important;
+                border-color: #1b5e20;
+                box-shadow: 0 4px 12px rgba(27, 94, 32, 0.38);
+                transform: translateY(-1px);
+                text-decoration: none !important;
+            }
             .sb-map-title {
                 color: black; background: #ffcc80; font-weight: 700; font-size: 16px;
                 padding: 6px 8px; border-radius: 6px; border-left: 4px solid #4caf50;
@@ -328,7 +388,16 @@ def main():
         st.session_state.video_data_loaded = True
 
     with st.sidebar:
-        st.markdown("## 🌿 Select Your Interest 🌿")
+        support_url = html.escape(get_donation_url(), quote=True)
+        st.markdown(
+            f"""
+            <div class="sb-header-row">
+                <span class="sb-header-title">🌿 Select Your Interest 🌿</span>
+                <a class="sb-support-btn" href="{support_url}" target="_blank" rel="noopener noreferrer">Support</a>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         option = st.selectbox(
             "Info of Land Preparation by..:",
             ["Location Based", "Weather Forecast", "District Wise", "Agro Zone Wise",
