@@ -164,10 +164,8 @@ def preload_agro_data(province, district):
 
 def create_qa_chain(vectorstore, location_context=""):
     """Create QA chain with improved location-specific focus and proper token management"""
-    # SOLUTION 1: Increase max_tokens to allow complete responses
-    llm = ChatOpenAI(temperature=0, model='gpt-3.5-turbo', max_tokens=300)  # Increased from 350 to 600
+    llm = ChatOpenAI(temperature=0, model='gpt-4o-mini', max_tokens=500, request_timeout=30)
     
-    # SOLUTION 2: Add instruction to complete sentences within token limit
     template = f"""You are an expert organic farming assistant with access to location-specific agricultural data and general organic farming knowledge. {location_context}
 
 Context: {{context}}
