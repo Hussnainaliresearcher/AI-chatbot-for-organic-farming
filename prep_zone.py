@@ -130,7 +130,7 @@ def preload_zone_data(zone):
 
 def create_zone_qa_chain(vectorstore):
     """Create QA chain for zone queries"""
-    llm = ChatOpenAI(temperature=0, model='gpt-4-turbo', max_tokens=300)
+    llm = ChatOpenAI(temperature=0, model='gpt-4o-mini', max_tokens=500, request_timeout=30)
     
     template = """You are an agricultural assistant specialized in organic farming. Answer questions ONLY about agro-ecological zones and organic farming based on the provided data.
 
