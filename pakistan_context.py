@@ -295,10 +295,8 @@ def post_process_pakistan_response(response):
 
 def create_pakistan_qa_chain(vectorstore):
     """Create QA chain for Pakistan-wide queries with improved token management"""
-    # SOLUTION 1: Increased token limit from 400 to 650
-    llm = ChatOpenAI(temperature=0, model='gpt-4-turbo', max_tokens=650)
+    llm = ChatOpenAI(temperature=0, model='gpt-4o-mini', max_tokens=650, request_timeout=30)
     
-    # SOLUTION 2: Added instruction for complete sentences
     template = """You are an expert agricultural consultant with comprehensive knowledge of Pakistan's agro-ecological zones and organic farming. You have access to data covering all provinces, districts, and agro-ecological zones of Pakistan.
 
 IMPORTANT: You MUST ONLY answer questions related to agriculture, farming, crops, soil, climate, and Pakistan's agricultural zones. If a question is not related to agriculture, you MUST respond with: "I can only provide information about agriculture, farming, crops, soil and climate with the district name or Pakistan's agro-ecological zones. Please ask questions related to these topics."
@@ -427,7 +425,7 @@ def get_pakistan_context_response(query):
         result = qa_chain({"query": query})
         answer = result.get('result', 'Unable to find relevant information in the Pakistan agricultural data.')
         
-        # SOLUTION 3: Post-process to ensure complete sentences
+        # Post-process to ensure complete sentences
         answer = post_process_pakistan_response(answer)
         
         print(f"Pakistan context answer: {answer[:200]}...")
